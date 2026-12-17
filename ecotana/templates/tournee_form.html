@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle tournée{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.tournees') }}">Tournées</a> / Nouvelle</p>
+    <h1>Planifier une tournée</h1>
+    <p class="muted">Sélectionnez les bacs à collecter ; la distance est estimée automatiquement.</p>
+  </div>
+</div>
+<form method="post" action="{{ url_for('views.tournee_nouvelle') }}" class="card stack">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <label>Date
+      <input type="date" name="date_tournee" required>
+    </label>
+    <label>Camion
+      <input name="camion" placeholder="CAM-01" maxlength="40">
+    </label>
+    <label>Zone
+      <input name="zone" placeholder="Analakely" maxlength="80">
+    </label>
+    <label>Agent affecté
+      <select name="agent_id">
+        {% for agent in agents %}
+        <option value="{{ agent.id }}" {% if g.user.role == 'agent' and agent.id == g.user.id %}selected{% endif %}>{{ agent.nom }} ({{ agent.username }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <h2>Bacs à collecter</h2>
+  <div class="bac-picker">
+    {% for quartier, groupe in bacs|groupby('quartier') %}
+    <fieldset>
+      <legend>{{ quartier }}</legend>
+      {% for bac in groupe %}
+      <label class="check">
+        <input type="checkbox" name="bacs" value="{{ bac.id }}">
+        <span>{{ bac.code }} · {{ bac.nom }} <em>{{ bac.niveau_pct }} %</em></span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">Créer la tournée</button>
+</form>
+{% endblock %}

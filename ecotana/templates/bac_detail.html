@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ bac.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.bacs') }}">Bacs</a> / {{ bac.code }}</p>
+    <h1>{{ bac.nom }}</h1>
+    <p class="muted">{{ bac.quartier }} · capacité {{ bac.capacite_l }} L · statut {{ bac.statut }}</p>
+  </div>
+  <span class="badge niveau-{{ bac.niveau_pct|niveau_classe }} big">{{ bac.niveau_pct }} %</span>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Fiche du bac</h2>
+    <dl class="facts">
+      <div><dt>Code</dt><dd>{{ bac.code }}</dd></div>
+      <div><dt>Niveau actuel</dt><dd>{{ bac.niveau_pct }} %</dd></div>
+      <div><dt>Prévision 24 h</dt><dd>{{ bac.niveau_prevu_24h }} %</dd></div>
+      <div><dt>Dernière collecte</dt><dd>{{ bac.derniere_collecte or '—' }}</dd></div>
+      <div><dt>Proximité canal</dt><dd>{{ 'oui' if bac.canal_proche else 'non' }}</dd></div>
+      <div><dt>Proximité école</dt><dd>{{ 'oui' if bac.ecole_proche else 'non' }}</dd></div>
+      <div><dt>Score de priorité</dt><dd>{{ '%.2f'|format(priorite) }}</dd></div>
+      <div><dt>Coordonnées</dt><dd>{{ bac.latitude }}, {{ bac.longitude }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Mettre à jour le niveau</h2>
+    <p class="muted">Simule une mesure du capteur (ultrason ou poids) ou une collecte.</p>
+    <form method="post" action="{{ url_for('views.bac_niveau', bac_id=bac.id) }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Niveau de remplissage (%)
+        <input type="number" name="niveau_pct" min="0" max="100" value="{{ bac.niveau_pct }}" required>
+      </label>
+      <button class="btn" type="submit">Enregistrer la mesure</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Tournées passant par ce bac</h2>
+  {% if tournees %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Tournée</th><th>Date</th><th>Zone</th><th>Statut</th><th>Ordre</th><th>Collecté</th></tr></thead>
+      <tbody>
+        {% for t in tournees %}
+        <tr>
+          <td><a href="{{ url_for('views.tournee_detail', tournee_id=t.id) }}">{{ t.code }}</a></td>
+          <td>{{ t.date_tournee }}</td>
+          <td>{{ t.zone or '—' }}</td>
+          <td><span class="badge statut-{{ t.statut }}">{{ t.statut|replace('_', ' ') }}</span></td>
+          <td>{{ t.ordre }}</td>
+          <td>{{ 'oui' if t.collecte else 'non' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Ce bac n'est affecté à aucune tournée.</p>
+  {% endif %}
+</section>
+{% endblock %}

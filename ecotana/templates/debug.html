@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Debug{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Configuration exposée</h1>
+    <p class="muted">Cette page n'existe qu'en mode vulnérable : elle simule un endpoint de debug oublié.</p>
+  </div>
+</div>
+<section class="card">
+  <h2>Configuration Flask</h2>
+  <div class="table-wrap">
+    <table class="table compact">
+      <tbody>
+        {% for key, value in config.items() %}
+        <tr><th>{{ key }}</th><td><code>{{ value }}</code></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="card">
+  <h2>Variables d'environnement</h2>
+  <div class="table-wrap">
+    <table class="table compact">
+      <tbody>
+        {% for key, value in environ %}
+        <tr><th>{{ key }}</th><td><code>{{ value }}</code></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

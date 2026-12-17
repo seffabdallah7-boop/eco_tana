@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Mon profil</h1>
+    <p class="muted">{{ g.user.nom }} · {{ g.user.role }} · zone {{ g.user.zone or 'non précisée' }}</p>
+  </div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Informations</h2>
+    <dl class="facts">
+      <div><dt>Identifiant</dt><dd>{{ g.user.username }}</dd></div>
+      <div><dt>Nom</dt><dd>{{ g.user.nom }}</dd></div>
+      <div><dt>Rôle</dt><dd>{{ g.user.role }}</dd></div>
+      <div><dt>Email</dt><dd>{{ g.user.email or '—' }}</dd></div>
+      <div><dt>Téléphone</dt><dd>{{ g.user.telephone or '—' }}</dd></div>
+      <div><dt>Dernière connexion</dt><dd>{{ g.user.derniere_connexion or '—' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Changer mon mot de passe</h2>
+    <form method="post" action="{{ url_for('auth.changer_mot_de_passe') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Mot de passe actuel
+        <input type="password" name="current" required autocomplete="current-password">
+      </label>
+      <label>Nouveau mot de passe
+        <input type="password" name="nouveau" required autocomplete="new-password">
+      </label>
+      <label>Confirmation
+        <input type="password" name="confirmation" required autocomplete="new-password">
+      </label>
+      {% if secure %}
+      <p class="muted">12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial.</p>
+      {% endif %}
+      <button class="btn" type="submit">Mettre à jour</button>
+    </form>
+  </section>
+</div>
+
+{% if secure %}
+<section class="card">
+  <h2>Double authentification (TOTP)</h2>
+  {% if g.user.totp_secret %}
+  <p>La double authentification est <strong>activée</strong> sur ce compte.</p>
+  <form method="post" action="{{ url_for('auth.desactiver_2fa') }}" class="stack narrow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Mot de passe actuel
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn danger" type="submit">Désactiver la 2FA</button>
+  </form>
+  {% elif session.get('pending_totp_secret') %}
+  <p>Scannez ou saisissez ce secret dans votre application d'authentification, puis validez avec un code.</p>
+  <dl class="facts">
+    <div><dt>Secret</dt><dd><code>{{ session.get('pending_totp_secret') }}</code></dd></div>
+    <div><dt>URI</dt><dd><code>otpauth://totp/EcoTana:{{ g.user.username }}?secret={{ session.get('pending_totp_secret') }}&amp;issuer=EcoTana</code></dd></div>
+  </dl>
+  <form method="post" action="{{ url_for('auth.confirmer_2fa') }}" class="stack narrow">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Code à 6 chiffres
+      <input name="code" inputmode="numeric" maxlength="6" required>
+    </label>
+    <button class="btn" type="submit">Confirmer l'activation</button>
+  </form>
+  {% else %}
+  <p class="muted">Ajoutez une seconde preuve d'identité à votre compte (recommandé pour les administrateurs).</p>
+  <form method="post" action="{{ url_for('auth.activer_2fa') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn secondary" type="submit">Activer la 2FA</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

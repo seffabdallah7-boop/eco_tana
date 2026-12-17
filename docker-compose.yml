@@ -1,0 +1,24 @@
+services:
+  ecotana:
+    build: .
+    container_name: ecotana
+    ports:
+      - "${ECOTANA_PORT:-5000}:5000"
+    environment:
+      ECOTANA_MODE: "${ECOTANA_MODE:-vulnerable}"
+      ECOTANA_DB: /data/ecotana.db
+      SECRET_KEY: "${SECRET_KEY:-}"
+      ECOTANA_API_KEY: "${ECOTANA_API_KEY:-ecotana-robot-key-2026}"
+      ECOTANA_HTTPS: "${ECOTANA_HTTPS:-0}"
+      PORT: "5000"
+    volumes:
+      - ecotana_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  ecotana_data:

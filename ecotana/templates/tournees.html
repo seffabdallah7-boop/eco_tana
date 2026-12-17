@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Tournées{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tournées de collecte</h1>
+    <p class="muted">Planification et suivi des camions du quartier pilote.</p>
+  </div>
+  <a class="btn" href="{{ url_for('views.tournee_nouvelle') }}">Nouvelle tournée</a>
+</div>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Code</th><th>Date</th><th>Agent</th><th>Zone</th><th>Camion</th><th>Distance</th><th>Statut</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tournees %}
+      <tr>
+        <td><a href="{{ url_for('views.tournee_detail', tournee_id=t.id) }}">{{ t.code }}</a></td>
+        <td>{{ t.date_tournee }} {{ t.heure_debut or '' }}</td>
+        <td>{{ t.agent_nom or '—' }}</td>
+        <td>{{ t.zone or '—' }}</td>
+        <td>{{ t.camion or '—' }}</td>
+        <td>{{ t.distance_km }} km</td>
+        <td><span class="badge statut-{{ t.statut }}">{{ t.statut|replace('_', ' ') }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">Aucune tournée enregistrée.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

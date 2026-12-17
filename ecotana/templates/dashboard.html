@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p class="muted">Bonjour {{ g.user.nom }} — {{ g.user.role }}{% if g.user.zone %} · zone {{ g.user.zone }}{% endif %}</p>
+  </div>
+  <a class="btn" href="{{ url_for('views.tournee_nouvelle') }}">Nouvelle tournée</a>
+</div>
+
+<div class="kpis row">
+  <div class="kpi"><span>{{ stats.total_bacs }}</span><small>bacs suivis</small></div>
+  <div class="kpi danger"><span>{{ stats.bacs_critiques }}</span><small>bacs critiques</small></div>
+  <div class="kpi"><span>{{ stats.tournees_actives }}</span><small>tournées actives</small></div>
+  <div class="kpi warn"><span>{{ stats.signalements_ouverts }}</span><small>signalements ouverts</small></div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Carte et priorités</h2>
+    {% include "_map.html" %}
+  </section>
+  <section class="card">
+    <h2>Points noirs prioritaires</h2>
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Bac</th><th>Quartier</th><th>Niveau</th><th>Score</th></tr></thead>
+        <tbody>
+          {% for item in priorites %}
+          <tr>
+            <td><a href="{{ url_for('views.bac_detail', bac_id=item.bac.id) }}">{{ item.bac.code }}</a><small>{{ item.bac.nom }}</small></td>
+            <td>{{ item.bac.quartier }}</td>
+            <td><span class="badge niveau-{{ item.bac.niveau_pct|niveau_classe }}">{{ item.bac.niveau_pct }} %</span></td>
+            <td>{{ '%.2f'|format(item.score) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Tournées à venir et en cours</h2>
+  {% if tournees %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Code</th><th>Date</th><th>Agent</th><th>Zone</th><th>Camion</th><th>Statut</th></tr></thead>
+      <tbody>
+        {% for t in tournees %}
+        <tr>
+          <td><a href="{{ url_for('views.tournee_detail', tournee_id=t.id) }}">{{ t.code }}</a></td>
+          <td>{{ t.date_tournee }} {{ t.heure_debut or '' }}</td>
+          <td>{{ t.agent_nom or '—' }}</td>
+          <td>{{ t.zone or '—' }}</td>
+          <td>{{ t.camion or '—' }}</td>
+          <td><span class="badge statut-{{ t.statut }}">{{ t.statut|replace('_', ' ') }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Aucune tournée planifiée.</p>
+  {% endif %}
+</section>
+{% endblock %}

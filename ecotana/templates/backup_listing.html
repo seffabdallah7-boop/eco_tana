@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sauvegardes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Répertoire de sauvegardes</h1>
+    <p class="muted">Index de fichiers exposé uniquement en mode vulnérable.</p>
+  </div>
+</div>
+<section class="card">
+  <h2>Fichiers disponibles</h2>
+  {% if files %}
+  <ul class="file-list">
+    {% for file in files %}
+    <li><a href="{{ url_for('views.backup', filename=file) }}">{{ file }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Aucun fichier.</p>
+  {% endif %}
+</section>
+{% endblock %}

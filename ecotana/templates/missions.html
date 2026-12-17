@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Missions robot{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Missions robot</h1>
+    <p class="muted">Missions JSON lues par le robot virtuel via l'API commune.</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Accès API robot</h2>
+  <pre class="code">curl -H "X-API-Key: $ECOTANA_API_KEY" {{ request.url_root }}api/v1/missions
+curl -H "X-API-Key: $ECOTANA_API_KEY" {{ request.url_root }}api/v1/bacs?seuil=80
+curl -X POST -H "X-API-Key: $ECOTANA_API_KEY" -H "Content-Type: application/json" \
+  -d '{"robot_id":"robot-01","latitude":-18.8992,"longitude":47.5231,"batterie":74}' \
+  {{ request.url_root }}api/v1/telemetrie</pre>
+</section>
+
+<section class="card">
+  <h2>Missions enregistrées</h2>
+  {% if missions %}
+  <div class="stack">
+    {% for m in missions %}
+    <article class="mission">
+      <header>
+        <strong>{{ m.mission_uid }}</strong>
+        <span class="badge statut-{{ m.statut }}">{{ m.statut|replace('_', ' ') }}</span>
+        <span class="badge info">{{ m.robot_id }}</span>
+        <span class="muted">tournée {{ m.tournee_code or '—' }} · {{ m.created_at }}</span>
+      </header>
+      <details>
+        <summary>Voir le payload JSON</summary>
+        <pre class="code">{{ payloads[m.id] }}</pre>
+      </details>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">Aucune mission. Générez-en une depuis une tournée.</p>
+  {% endif %}
+</section>
+{% endblock %}

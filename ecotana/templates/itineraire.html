@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Itinéraire {{ tournee.code }}{% endblock %}
+{% block content %}
+<div class="page-head route-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.tournees') }}">Tournées</a> / Itinéraire</p>
+    <h1>{{ tournee.code }} <span class="route-zone">{{ tournee.zone or 'Zone non précisée' }}</span></h1>
+    <p class="muted">
+      {{ tournee.camion or 'Camion non affecté' }} · {{ tournee.agent_nom or 'Agent non affecté' }}
+      · {{ tournee.date_tournee }} · départ {{ tournee.heure_debut or '—' }}
+    </p>
+  </div>
+  <span class="badge statut-{{ tournee.statut }} big">{{ tournee.statut|replace('_', ' ') }}</span>
+</div>
+
+{% if tournees|length > 1 %}
+<nav class="route-picker" aria-label="Choisir une tournée">
+  {% for item in tournees %}
+  <a class="route-pill{% if item.id == tournee.id %} active{% endif %}" href="{{ url_for('views.itineraire_detail', tournee_id=item.id) }}">
+    <span class="route-pill-dot {{ item.statut }}"></span>
+    <span class="route-pill-text">
+      <strong>{{ item.code }}</strong>
+      <small>{{ item.zone or '—' }} · {{ item.camion or '—' }}</small>
+    </span>
+  </a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if bacs %}
+<div class="route-layout">
+  <section class="card route-map-card">
+    <div class="route-map-head">
+      <div>
+        <h2>Itinéraire du camion</h2>
+        <p class="muted route-mode" id="route-mode-label">Chargement de l'itinéraire routier…</p>
+      </div>
+      <div class="route-actions">
+        <button id="route-play" class="btn route-btn-play" type="button" disabled>Lancer la simulation</button>
+        <button id="route-reset" class="btn secondary" type="button">Réinitialiser</button>
+      </div>
+    </div>
+    <div class="map-wrap route-map-wrap">
+      <div class="leaflet-map route-map" id="route-map"
+           data-source-url="{{ url_for('views.itineraire_donnees', tournee_id=tournee.id) }}"
+           role="region" aria-label="Carte de l'itinéraire de la tournée {{ tournee.code }}"></div>
+      <p class="map-offline-note" id="route-map-note" hidden></p>
+    </div>
+    <div class="route-progress">
+      <div class="route-progress-track"><div class="route-progress-fill" id="route-progress-fill"></div></div>
+      <div class="route-progress-meta">
+        <span>A · Dépôt</span>
+        <strong id="route-progress-pct">0 %</strong>
+        <span>B · Fin de tournée</span>
+      </div>
+    </div>
+    <div class="route-stats">
+      <div class="route-stat"><span id="route-distance">—</span><small>Distance routière</small></div>
+      <div class="route-stat"><span id="route-duration">—</span><small>Durée estimée</small></div>
+      <div class="route-stat"><span id="route-remaining">—</span><small>Distance restante</small></div>
+      <div class="route-stat"><span>{{ bacs|length }}</span><small>Bacs à desservir</small></div>
+    </div>
+  </section>
+
+  <aside class="card route-timeline-card">
+    <div class="route-timeline-head">
+      <h2>Feuille de route</h2>
+      <span class="route-live" id="route-live"><i></i><span id="route-live-text">Prêt</span></span>
+    </div>
+    <ol class="route-timeline" id="route-timeline">
+      <li class="route-step route-step-end" data-step="depart">
+        <span class="route-marker route-marker-a">A</span>
+        <div class="route-step-body">
+          <strong>Départ — Dépôt central</strong>
+          <small>Point de départ du camion</small>
+        </div>
+      </li>
+      {% for bac in bacs %}
+      <li class="route-step" data-step="{{ loop.index }}">
+        <span class="route-marker route-marker-stop {{ bac.niveau_pct|niveau_classe }}">{{ loop.index }}</span>
+        <div class="route-step-body">
+          <strong>{{ bac.code }} · {{ bac.nom }}</strong>
+          <small>{{ bac.quartier }} · niveau {{ bac.niveau_pct }} %</small>
+        </div>
+        <span class="badge niveau-{{ bac.niveau_pct|niveau_classe }}">{{ bac.niveau_pct }} %</span>
+      </li>
+      {% endfor %}
+      <li class="route-step route-step-end" data-step="arrivee">
+        <span class="route-marker route-marker-b">B</span>
+        <div class="route-step-body">
+          <strong>Arrivée — {{ bacs[-1].code }}</strong>
+          <small>{{ bacs[-1].nom }} · {{ bacs[-1].quartier }}</small>
+        </div>
+      </li>
+    </ol>
+    <p class="route-hint muted">
+      Lancez la simulation pour voir le camion parcourir la route, ou exécutez <code>python robot_sim.py</code>
+      pour suivre sa position en direct.
+    </p>
+  </aside>
+</div>
+{% else %}
+<section class="card route-empty">
+  <h2>Aucun bac dans cette tournée</h2>
+  <p class="muted">Ajoutez des bacs à la tournée pour afficher son itinéraire A → B.</p>
+  <a class="btn secondary" href="{{ url_for('views.tournee_detail', tournee_id=tournee.id) }}">Retour à la tournée</a>
+</section>
+{% endif %}
+{% if bacs %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>
+<script src="{{ url_for('static', filename='route.js') }}" defer></script>
+{% endif %}
+{% endblock %}

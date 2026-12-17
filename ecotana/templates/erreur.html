@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Erreur {{ code }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="card auth-card">
+    <p class="eyebrow">Erreur {{ code }}</p>
+    <h1>{{ message }}</h1>
+    <p class="muted">Retournez à l'accueil ou reconnectez-vous si nécessaire.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('views.index') }}">Accueil</a>
+      {% if not g.user %}<a class="btn ghost" href="{{ url_for('auth.login') }}">Connexion</a>{% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

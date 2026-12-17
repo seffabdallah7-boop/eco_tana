@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Guide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Guide du hackathon</h1>
+    <p class="muted">Lancer la plateforme, jouer les attaques, vérifier les défenses.</p>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Lancement</h2>
+  <pre class="code">docker compose up --build
+# mode sécurisé
+ECOTANA_MODE=secure docker compose up --build
+# repartir d'une base neuve
+docker compose down -v
+# pare-feu applicatif optionnel (ModSecurity + OWASP CRS)
+docker compose -f docker-compose.yml -f docker-compose.waf.yml up --build</pre>
+  <p class="muted">L'application écoute sur http://localhost:5000. Le badge en haut à droite indique le mode actif.</p>
+</section>
+
+<section class="card">
+  <h2>Comptes de démonstration</h2>
+  <div class="table-wrap">
+    <table class="table compact">
+      <thead><tr><th>Identifiant</th><th>Mot de passe</th><th>Rôle</th></tr></thead>
+      <tbody>
+        <tr><td>admin</td><td>admin123</td><td>admin</td></tr>
+        <tr><td>responsable</td><td>tanana2024</td><td>responsable</td></tr>
+        <tr><td>agent1</td><td>123456</td><td>agent</td></tr>
+        <tr><td>agent2</td><td>azerty</td><td>agent</td></tr>
+        <tr><td>agent3</td><td>password</td><td>agent</td></tr>
+        <tr><td>agent4</td><td>0000</td><td>agent</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Scénarios d'attaque et de défense</h2>
+  <div class="stack">
+    <article>
+      <h3>1. Injection SQL</h3>
+      <p>Contournement de connexion : identifiant <code>admin' -- </code> et n'importe quel mot de passe. Recherche injectable :</p>
+      <pre class="code">sqlmap -u "http://localhost:5000/bacs?q=test" --cookie="session=VOTRE_COOKIE" --batch --dbs</pre>
+      <p class="muted">Vulnérable : connexion en tant qu'admin sans mot de passe. Sécurisé : requêtes préparées, réponse « Identifiants invalides ».</p>
+    </article>
+    <article>
+      <h3>2. XSS stocké</h3>
+      <p>Créer un signalement avec la description <code>&lt;script&gt;alert(document.cookie)&lt;/script&gt;</code>, puis ouvrir l'accueil.</p>
+      <p class="muted">Vulnérable : le script s'exécute. Sécurisé : échappement des sorties, nettoyage des champs, CSP <code>script-src 'self'</code>.</p>
+    </article>
+    <article>
+      <h3>3. CSRF</h3>
+      <p>Page piégée qui soumet une suppression de tournée à l'insu de l'agent :</p>
+      <pre class="code">&lt;form action="http://localhost:5000/tournees/1/supprimer" method="post"&gt;
+  &lt;button&gt;Gagner un bon d'achat&lt;/button&gt;
+&lt;/form&gt;</pre>
+      <p class="muted">Vulnérable : la tournée est supprimée. Sécurisé : jeton anti-CSRF exigé, cookie SameSite=Lax, confirmation serveur obligatoire.</p>
+    </article>
+    <article>
+      <h3>4. Authentification faible</h3>
+      <p>Force brute sur le formulaire de connexion :</p>
+      <pre class="code">for p in 123456 azerty password 0000 admin123; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" -d "username=admin&amp;password=$p" http://localhost:5000/login
+done</pre>
+      <p class="muted">Vulnérable : aucun verrouillage, messages d'erreur distincts, mots de passe faibles. Sécurisé : bcrypt, verrouillage après 5 échecs, limitation par IP, 2FA TOTP disponible dans « Mon profil ».</p>
+    </article>
+    <article>
+      <h3>5. Contrôle d'accès cassé (IDOR)</h3>
+      <p>Connecté en <code>agent1</code>, ouvrir <code>/agents/1</code> (fiche de l'admin).</p>
+      <p class="muted">Vulnérable : fiche complète accessible. Sécurisé : vérification des droits côté serveur, 403.</p>
+    </article>
+    <article>
+      <h3>6. Mauvaise configuration</h3>
+      <pre class="code">curl http://localhost:5000/debug
+curl http://localhost:5000/backup/
+curl -I http://localhost:5000/login</pre>
+      <p class="muted">Vulnérable : configuration et sauvegarde SQL exposées (mots de passe, clé API, secret de session), aucun en-tête de sécurité. Sécurisé : 404, sauvegarde supprimée, en-têtes CSP / nosniff / X-Frame-Options / Referrer-Policy.</p>
+    </article>
+  </div>
+</section>
+
+<section class="card">
+  <h2>API robot et messages JSON</h2>
+  <p>Les trois briques échangent via l'API JSON. Le robot lit les missions et publie sa télémétrie.</p>
+  <pre class="code">GET  /api/v1/bacs
+GET  /api/v1/tournees
+GET  /api/v1/missions?statut=planifiee
+GET  /api/v1/missions/{mission_id}
+POST /api/v1/missions
+POST /api/v1/missions/{mission_id}/statut
+POST /api/v1/telemetrie
+GET  /api/v1/telemetrie/{robot_id}
+En-tête requis : X-API-Key: ecotana-robot-key-2026</pre>
+  <pre class="code">{
+  "mission_id": "msn-a1b2c3d4",
+  "type": "collecte",
+  "robot_id": "robot-01",
+  "tournee_id": 4,
+  "points": [
+    {"ordre": 1, "bac_id": 19, "code": "BAC-019", "latitude": -18.88, "longitude": 47.52,
+     "niveau_pct": 87, "priorite": 0.73, "collecte": false}
+  ],
+  "parametres": {"vitesse_max_m_s": 1.5, "rayon_collecte_m": 2.0, "retour_depot": true}
+}</pre>
+</section>
+
+<section class="card">
+  <h2>Règle éthique</h2>
+  <p>Toutes les attaques visent uniquement EcoTanà, dans le laboratoire fourni. Les données sont simulées. Toute attaque vers un autre réseau, équipement ou compte réel entraîne la disqualification immédiate.</p>
+</section>
+{% endblock %}

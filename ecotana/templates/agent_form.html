@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier un agent' if agent else 'Nouvel agent' }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.agents') }}">Agents</a> / {{ 'Modifier' if agent else 'Nouveau' }}</p>
+    <h1>{{ 'Modifier ' + agent.nom if agent else 'Créer un agent' }}</h1>
+  </div>
+</div>
+<form method="post" class="card stack" action="{{ url_for('views.agent_modifier', agent_id=agent.id) if agent else url_for('views.agent_nouveau') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-grid">
+    <label>Identifiant
+      <input name="username" value="{{ agent.username if agent else '' }}" {% if agent %}readonly{% else %}required{% endif %}>
+    </label>
+    <label>Nom complet
+      <input name="nom" value="{{ agent.nom if agent else '' }}" required>
+    </label>
+    <label>Rôle
+      <select name="role">
+        {% for role in ('agent', 'responsable', 'admin') %}
+        <option value="{{ role }}" {% if agent and agent.role == role %}selected{% endif %}>{{ role }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Zone
+      <input name="zone" value="{{ agent.zone if agent else '' }}">
+    </label>
+    <label>Email
+      <input type="email" name="email" value="{{ agent.email if agent else '' }}">
+    </label>
+    <label>Téléphone
+      <input name="telephone" value="{{ agent.telephone if agent else '' }}">
+    </label>
+    <label>{{ 'Nouveau mot de passe (optionnel)' if agent else 'Mot de passe' }}
+      <input type="password" name="password" {% if not agent %}required{% endif %} autocomplete="new-password">
+    </label>
+  </div>
+  {% if secure %}
+  <p class="muted">Politique de mot de passe : 12 caractères minimum, majuscule, minuscule, chiffre et caractère spécial.</p>
+  {% endif %}
+  <button class="btn" type="submit">{{ 'Enregistrer' if agent else 'Créer l\'agent' }}</button>
+</form>
+{% endblock %}

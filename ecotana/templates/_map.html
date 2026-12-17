@@ -1,0 +1,40 @@
+<div class="map-wrap" data-ecotana-map>
+  <div class="leaflet-map"
+       data-map-points='{{ carte.points|tojson }}'
+       data-map-robots='{{ carte.robots|tojson }}'
+       data-bac-base="{{ url_for('views.bacs') }}/"
+       role="region"
+       aria-label="Carte interactive des bacs et des robots du quartier pilote"></div>
+  <div class="map-fallback">
+    <svg viewBox="0 0 {{ carte.width }} {{ carte.height }}" role="img" aria-label="Carte schématique des bacs du quartier pilote">
+      <rect class="map-bg" x="0" y="0" width="{{ carte.width }}" height="{{ carte.height }}"></rect>
+      <g class="map-grid">
+        {% for i in range(1, 8) %}
+        <line x1="{{ i * 80 }}" y1="0" x2="{{ i * 80 }}" y2="{{ carte.height }}"></line>
+        {% endfor %}
+        {% for j in range(1, 5) %}
+        <line x1="0" y1="{{ j * 80 }}" x2="{{ carte.width }}" y2="{{ j * 80 }}"></line>
+        {% endfor %}
+      </g>
+      {% for point in carte.points %}
+      <circle class="bac {{ point.classe }}" cx="{{ point.x }}" cy="{{ point.y }}" r="5.5">
+        <title>{{ point.code }} · {{ point.nom }} · {{ point.niveau }} %</title>
+      </circle>
+      {% endfor %}
+      {% for robot in carte.robots %}
+      <rect class="robot" x="{{ robot.x - 5 }}" y="{{ robot.y - 5 }}" width="10" height="10" rx="2">
+        <title>{{ robot.robot }} · batterie {{ robot.batterie }} % · {{ robot.statut }}</title>
+      </rect>
+      {% endfor %}
+    </svg>
+  </div>
+  <p class="map-offline-note" hidden>Fond de carte OpenStreetMap indisponible — affichage schématique de secours.</p>
+  <div class="legend">
+    <span><i class="dot ok"></i> &lt; 50 %</span>
+    <span><i class="dot moyen"></i> 50–79 %</span>
+    <span><i class="dot critique"></i> ≥ 80 %</span>
+    <span><i class="square"></i> robot</span>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}" defer></script>
+<script src="{{ url_for('static', filename='map.js') }}" defer></script>

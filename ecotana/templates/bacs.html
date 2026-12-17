@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Bacs{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Bacs connectés</h1>
+    <p class="muted">40 points de collecte du quartier pilote.</p>
+  </div>
+</div>
+<form class="searchbar" method="get" action="{{ url_for('views.bacs') }}">
+  <input name="q" value="{{ q }}" placeholder="Rechercher un code, un nom ou un quartier…">
+  <button class="btn" type="submit">Rechercher</button>
+</form>
+<section class="card">
+  <h2>Carte {% if q %}— résultats pour « {{ q }} »{% else %}des bacs{% endif %}</h2>
+  {% include "_map.html" %}
+</section>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Code</th><th>Nom</th><th>Quartier</th><th>Niveau</th><th>Prévision 24 h</th><th>Dernière collecte</th><th>Contexte</th></tr>
+    </thead>
+    <tbody>
+      {% for b in bacs %}
+      <tr>
+        <td><a href="{{ url_for('views.bac_detail', bac_id=b.id) }}">{{ b.code }}</a></td>
+        <td>{{ b.nom }}</td>
+        <td>{{ b.quartier }}</td>
+        <td><span class="badge niveau-{{ b.niveau_pct|niveau_classe }}">{{ b.niveau_pct }} %</span></td>
+        <td>{{ b.niveau_prevu_24h }} %</td>
+        <td>{{ b.derniere_collecte or '—' }}</td>
+        <td class="flags">
+          {% if b.canal_proche %}<span class="badge info">canal</span>{% endif %}
+          {% if b.ecole_proche %}<span class="badge info">école</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">Aucun bac trouvé.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

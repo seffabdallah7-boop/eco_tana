@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Journal d'audit</h1>
+    <p class="muted">200 derniers événements enregistrés par la plateforme.</p>
+  </div>
+</div>
+<div class="card table-wrap">
+  <table class="table compact">
+    <thead><tr><th>Horodatage</th><th>Agent</th><th>Action</th><th>Cible</th><th>IP</th><th>Détails</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.ts }}</td>
+        <td>{{ e.username or '—' }}</td>
+        <td>{{ e.action }}</td>
+        <td>{{ e.cible or '—' }}</td>
+        <td>{{ e.ip or '—' }}</td>
+        <td>{{ e.details or '' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="muted">Aucun événement.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <section class="card auth-card">
+    <h1>Connexion agents</h1>
+    <p class="muted">Accès réservé aux agents et responsables de la commune.</p>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('auth.login') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label>Identifiant
+        <input name="username" value="{{ username or '' }}" autocomplete="username" required>
+      </label>
+      <label>Mot de passe
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+    {% if not secure %}
+    <div class="demo-box">
+      <strong>Mode vulnérable — comptes de démonstration</strong>
+      <ul>
+        <li>admin / admin123</li>
+        <li>responsable / tanana2024</li>
+        <li>agent1 / 123456</li>
+        <li>agent2 / azerty</li>
+        <li>agent3 / password</li>
+        <li>agent4 / 0000</li>
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

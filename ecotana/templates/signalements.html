@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Signalements{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Signalements terrain</h1>
+    <p class="muted">Dépôts sauvages, bacs débordants, canaux bouchés : remontés par les agents.</p>
+  </div>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Nouveau signalement</h2>
+    <form method="post" action="{{ url_for('views.signalements') }}" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Type
+        <select name="type">
+          <option value="depot_sauvage">Dépôt sauvage</option>
+          <option value="bac_deborde">Bac débordant</option>
+          <option value="canal_bouche">Canal bouché</option>
+          <option value="autre">Autre</option>
+        </select>
+      </label>
+      <label>Quartier
+        <input name="quartier" maxlength="80" placeholder="Analakely">
+      </label>
+      <div class="form-grid">
+        <label>Latitude
+          <input name="latitude" placeholder="-18.9036">
+        </label>
+        <label>Longitude
+          <input name="longitude" placeholder="47.5254">
+        </label>
+      </div>
+      <label>Description
+        <textarea name="description" rows="4" maxlength="1000" required placeholder="Décrivez la situation observée…"></textarea>
+      </label>
+      <button class="btn" type="submit">Envoyer le signalement</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Derniers signalements</h2>
+    {% if signalements %}
+    <div class="stack">
+      {% for s in signalements %}
+      <article class="signalement">
+        <header>
+          <span class="badge type">{{ s.type|replace('_', ' ') }}</span>
+          <span class="badge statut-{{ s.statut }}">{{ s.statut|replace('_', ' ') }}</span>
+        </header>
+        <p>{{ s.description|rich }}</p>
+        <footer>{{ s.quartier or 'Quartier non précisé' }} · {{ s.auteur or 'Anonyme' }} · {{ s.created_at }}</footer>
+        {% if g.user.role in ('admin', 'responsable') %}
+        <form method="post" action="{{ url_for('views.signalement_statut', signalement_id=s.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="statut">
+            <option value="nouveau" {% if s.statut == 'nouveau' %}selected{% endif %}>nouveau</option>
+            <option value="en_cours" {% if s.statut == 'en_cours' %}selected{% endif %}>en cours</option>
+            <option value="traite" {% if s.statut == 'traite' %}selected{% endif %}>traité</option>
+          </select>
+          <button class="btn small" type="submit">Mettre à jour</button>
+        </form>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">Aucun signalement pour le moment.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

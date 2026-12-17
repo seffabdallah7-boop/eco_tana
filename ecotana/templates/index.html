@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Jumeau numérique · Quartier pilote d'Antananarivo</p>
+    <h1>Tanà Propre &amp; Sûre</h1>
+    <p class="lead">EcoTanà relie les bacs connectés, les tournées de collecte, le robot virtuel et les signalements des agents. Une seule plateforme pour une ville plus propre et plus sûre.</p>
+    <div class="hero-actions">
+      {% if g.user %}
+      <a class="btn" href="{{ url_for('views.dashboard') }}">Ouvrir le tableau de bord</a>
+      {% else %}
+      <a class="btn" href="{{ url_for('auth.login') }}">Connexion agents</a>
+      {% endif %}
+      <a class="btn ghost" href="{{ url_for('views.guide') }}">Guide du hackathon</a>
+    </div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><span>{{ stats.total_bacs }}</span><small>bacs suivis</small></div>
+    <div class="kpi danger"><span>{{ stats.bacs_critiques }}</span><small>bacs critiques</small></div>
+    <div class="kpi"><span>{{ stats.tournees_actives }}</span><small>tournées actives</small></div>
+    <div class="kpi warn"><span>{{ stats.signalements_ouverts }}</span><small>signalements ouverts</small></div>
+  </div>
+</section>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Carte du quartier pilote</h2>
+    {% include "_map.html" %}
+  </section>
+  <section class="card">
+    <h2>Derniers signalements</h2>
+    {% if signalements %}
+    <div class="stack">
+      {% for s in signalements %}
+      <article class="signalement">
+        <header>
+          <span class="badge type">{{ s.type|replace('_', ' ') }}</span>
+          <span class="badge statut-{{ s.statut }}">{{ s.statut|replace('_', ' ') }}</span>
+        </header>
+        <p>{{ s.description|rich }}</p>
+        <footer>{{ s.quartier or 'Quartier non précisé' }} · {{ s.auteur or 'Anonyme' }} · {{ s.created_at }}</footer>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">Aucun signalement pour le moment.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

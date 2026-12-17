@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ agent.nom }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.agents') }}">Agents</a> / {{ agent.username }}</p>
+    <h1>{{ agent.nom }}</h1>
+    <p class="muted">{{ agent.role }} · zone {{ agent.zone or 'non précisée' }}</p>
+  </div>
+  {% if g.user.role == 'admin' %}
+  <div class="actions">
+    <a class="btn secondary" href="{{ url_for('views.agent_modifier', agent_id=agent.id) }}">Modifier</a>
+    <form method="post" action="{{ url_for('views.agent_supprimer', agent_id=agent.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if secure %}
+      <label class="check"><input type="checkbox" name="confirmation" value="oui" required> Je confirme</label>
+      {% endif %}
+      <button class="btn danger" type="submit">Supprimer</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Coordonnées</h2>
+    <dl class="facts">
+      <div><dt>Identifiant</dt><dd>{{ agent.username }}</dd></div>
+      <div><dt>Rôle</dt><dd>{{ agent.role }}</dd></div>
+      <div><dt>Zone</dt><dd>{{ agent.zone or '—' }}</dd></div>
+      <div><dt>Email</dt><dd>{{ agent.email or '—' }}</dd></div>
+      <div><dt>Téléphone</dt><dd>{{ agent.telephone or '—' }}</dd></div>
+      <div><dt>Dernière connexion</dt><dd>{{ agent.derniere_connexion or '—' }}</dd></div>
+      <div><dt>Compte créé le</dt><dd>{{ agent.created_at }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Tournées de l'agent</h2>
+    {% if tournees %}
+    <div class="table-wrap">
+      <table class="table compact">
+        <thead><tr><th>Code</th><th>Date</th><th>Statut</th></tr></thead>
+        <tbody>
+          {% for t in tournees %}
+          <tr>
+            <td><a href="{{ url_for('views.tournee_detail', tournee_id=t.id) }}">{{ t.code }}</a></td>
+            <td>{{ t.date_tournee }}</td>
+            <td><span class="badge statut-{{ t.statut }}">{{ t.statut|replace('_', ' ') }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted">Aucune tournée affectée.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

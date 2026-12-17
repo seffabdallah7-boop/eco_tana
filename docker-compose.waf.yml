@@ -1,0 +1,15 @@
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx-alpine
+    container_name: ecotana-waf
+    environment:
+      BACKEND: "http://ecotana:5000"
+      PORT: "8080"
+      SERVER_NAME: "localhost"
+      BLOCKING_PARANOIA: "1"
+      DETECTION_PARANOIA: "1"
+      ANOMALY_INBOUND: "5"
+    ports:
+      - "${ECOTANA_WAF_PORT:-8080}:8080"
+    depends_on:
+      - ecotana

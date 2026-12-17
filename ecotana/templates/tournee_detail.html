@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ tournee.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{{ url_for('views.tournees') }}">Tournées</a> / {{ tournee.code }}</p>
+    <h1>Tournée {{ tournee.code }}</h1>
+    <p class="muted">{{ tournee.date_tournee }} {{ tournee.heure_debut or '' }} · {{ tournee.zone or 'zone non précisée' }}</p>
+  </div>
+  <span class="badge statut-{{ tournee.statut }} big">{{ tournee.statut|replace('_', ' ') }}</span>
+</div>
+
+<div class="grid two">
+  <section class="card">
+    <h2>Informations</h2>
+    <dl class="facts">
+      <div><dt>Agent</dt><dd>{{ tournee.agent_nom or '—' }}</dd></div>
+      <div><dt>Camion</dt><dd>{{ tournee.camion or '—' }}</dd></div>
+      <div><dt>Distance estimée</dt><dd>{{ tournee.distance_km }} km</dd></div>
+      <div><dt>Nombre de bacs</dt><dd>{{ bacs|length }}</dd></div>
+      <div><dt>Créée le</dt><dd>{{ tournee.created_at }}</dd></div>
+      <div><dt>Dernière mise à jour</dt><dd>{{ tournee.updated_at or '—' }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Actions</h2>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('views.itineraire_detail', tournee_id=tournee.id) }}">Voir l'itinéraire</a>
+      {% if tournee.statut != 'terminee' %}
+      <form method="post" action="{{ url_for('views.tournee_valider', tournee_id=tournee.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn" type="submit">Valider et clôturer</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('views.tournee_mission', tournee_id=tournee.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn secondary" type="submit">Générer la mission robot</button>
+      </form>
+      <form method="post" action="{{ url_for('views.tournee_supprimer', tournee_id=tournee.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if secure %}
+        <label class="check"><input type="checkbox" name="confirmation" value="oui" required> Je confirme la suppression</label>
+        {% endif %}
+        <button class="btn danger" type="submit">Supprimer la tournée</button>
+      </form>
+    </div>
+    {% if mission %}
+    <p class="muted">Dernière mission générée : <strong>{{ mission.mission_uid }}</strong> ({{ mission.statut|replace('_', ' ') }}).</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Bacs de la tournée</h2>
+  {% if bacs %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Ordre</th><th>Bac</th><th>Quartier</th><th>Niveau</th><th>Collecté</th></tr></thead>
+      <tbody>
+        {% for b in bacs %}
+        <tr>
+          <td>{{ b.ordre }}</td>
+          <td><a href="{{ url_for('views.bac_detail', bac_id=b.id) }}">{{ b.code }}</a> · {{ b.nom }}</td>
+          <td>{{ b.quartier }}</td>
+          <td><span class="badge niveau-{{ b.niveau_pct|niveau_classe }}">{{ b.niveau_pct }} %</span></td>
+          <td>{{ 'oui' if b.collecte else 'non' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Aucun bac affecté à cette tournée.</p>
+  {% endif %}
+</section>
+{% endblock %}

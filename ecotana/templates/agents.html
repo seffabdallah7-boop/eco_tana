@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Agents{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Agents de la commune</h1>
+    <p class="muted">Équipes de collecte et responsables du quartier pilote.</p>
+  </div>
+  {% if g.user.role == 'admin' %}
+  <a class="btn" href="{{ url_for('views.agent_nouveau') }}">Nouvel agent</a>
+  {% endif %}
+</div>
+<div class="card table-wrap">
+  <table class="table">
+    <thead><tr><th>Nom</th><th>Identifiant</th><th>Rôle</th><th>Zone</th><th>Email</th><th>Téléphone</th></tr></thead>
+    <tbody>
+      {% for a in agents %}
+      <tr>
+        <td><a href="{{ url_for('views.agent_detail', agent_id=a.id) }}">{{ a.nom }}</a></td>
+        <td>{{ a.username }}</td>
+        <td><span class="badge role-{{ a.role }}">{{ a.role }}</span></td>
+        <td>{{ a.zone or '—' }}</td>
+        <td>{{ a.email or '—' }}</td>
+        <td>{{ a.telephone or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
